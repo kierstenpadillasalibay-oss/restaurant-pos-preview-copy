@@ -1244,6 +1244,103 @@ header p {
         font-size: 21px;
     }
 }
+
+/* MENU ENGINEERING DESIGN */
+#menuEngineeringDashboard {
+    color: #30271f;
+}
+
+#menuEngineeringDashboard h2,
+#menuEngineeringDashboard h3 {
+    font-family: Georgia, serif;
+    color: #30271f;
+}
+
+#menuEngineeringDashboard > p {
+    color: #766b60;
+    margin-bottom: 24px;
+}
+
+#menuEngineeringDashboard .dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 18px;
+    margin: 22px 0;
+}
+
+#menuEngineeringDashboard .dashboard-card {
+    background: #fffdf9;
+    border: 1px solid #e8ddcd;
+    border-radius: 12px;
+    padding: 22px;
+    margin: 18px 0;
+    box-shadow: 0 4px 14px rgba(48, 39, 31, 0.06);
+}
+
+#menuEngineeringDashboard .dashboard-card h3 {
+    margin-top: 0;
+    border-bottom: 1px solid #eee4d6;
+    padding-bottom: 12px;
+}
+
+#menuEngineeringDashboard .dashboard-cards .dashboard-card p {
+    font-size: 25px;
+    font-weight: bold;
+    color: #a47b3c;
+    margin-bottom: 0;
+}
+
+#menuEngineeringDashboard label {
+    display: block;
+    margin: 14px 0 7px;
+    font-weight: bold;
+}
+
+#menuEngineeringDashboard select,
+#menuEngineeringDashboard input {
+    width: 100%;
+    max-width: 450px;
+    padding: 12px;
+    border: 1px solid #d8c8b3;
+    border-radius: 7px;
+    background: white;
+    margin-bottom: 12px;
+}
+
+#menuEngineeringDashboard button {
+    background: #30271f;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 20px;
+    cursor: pointer;
+    margin: 10px 8px 10px 0;
+}
+
+#menuEngineeringDashboard button:hover {
+    background: #a47b3c;
+}
+
+#menuEngineeringDashboard #meSalesRanking p,
+#menuEngineeringDashboard #meEngineeringMatrix p,
+#menuEngineeringDashboard #meRecommendations p,
+#menuEngineeringDashboard #meSavedCosts p {
+    padding: 12px;
+    margin: 8px 0;
+    background: #f7f1e8;
+    border-radius: 7px;
+    border-left: 4px solid #c5a46d;
+}
+
+@media (max-width: 600px) {
+    #menuEngineeringDashboard .dashboard-cards {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    #menuEngineeringDashboard .dashboard-card {
+        padding: 15px;
+    }
+}
         
 </style>
 </head>
@@ -1364,40 +1461,37 @@ header p {
         Refresh Reservations
     </button>
 </section>
-       <!-- LA MAISON MENU ENGINEERING DASHBOARD -->
-<section id="menuEngineeringDashboard" class="dashboard-section" style="display: none;">
+ 
+<!-- LA MAISON MENU ENGINEERING DASHBOARD -->
+<section id="menuEngineeringDashboard" class="dashboard-section" style="display:none;">
 
     <h2>Menu Engineering</h2>
-    <p>Analyze menu profitability, popularity, and performance.</p>
+    <p>Monitor menu profitability, sales popularity, and item performance.</p>
 
     <div class="dashboard-cards">
-
         <div class="dashboard-card">
             <h3>Total Menu Items</h3>
             <p id="meTotalItems">0</p>
         </div>
-
         <div class="dashboard-card">
             <h3>Total Units Sold</h3>
             <p id="meTotalUnits">0</p>
         </div>
-
         <div class="dashboard-card">
             <h3>Average Profit Margin</h3>
             <p id="meAverageMargin">—</p>
         </div>
-
         <div class="dashboard-card">
             <h3>Estimated Gross Profit</h3>
             <p id="meEstimatedProfit">₱0.00</p>
         </div>
-
     </div>
 
-    <h3>Food Cost Calculator</h3>
     <div class="dashboard-card">
+        <h3>Food Cost Calculator</h3>
+        <p>Record the ingredient cost for each menu item.</p>
 
-        <label for="meMenuItem">Select Menu Item</label>
+        <label for="meMenuItem">Menu Item</label>
         <select id="meMenuItem">
             <option value="">Select a menu item</option>
         </select>
@@ -1409,23 +1503,28 @@ header p {
         <button type="button" onclick="saveMenuIngredientCost()">
             Save Ingredient Cost
         </button>
-
         <p id="meCostMessage" role="status"></p>
     </div>
 
-    <h3>Sales Popularity Ranking</h3>
-    <div id="meSalesRanking" class="dashboard-card">
-        Sales ranking will appear here.
+    <div class="dashboard-card">
+        <h3>Saved Ingredient Costs</h3>
+        <div id="meSavedCosts">No ingredient costs saved yet.</div>
     </div>
 
-    <h3>Menu Engineering Matrix</h3>
-    <div id="meEngineeringMatrix" class="dashboard-card">
-        Menu performance matrix will appear here.
+    <div class="dashboard-card">
+        <h3>Sales Popularity Ranking</h3>
+        <div id="meSalesRanking">Sales ranking will appear here.</div>
     </div>
 
-    <h3>Menu Recommendations</h3>
-    <div id="meRecommendations" class="dashboard-card">
-        Recommendations will appear here.
+    <div class="dashboard-card">
+        <h3>Menu Engineering Matrix</h3>
+        <p>Items are classified by popularity and estimated profitability.</p>
+        <div id="meEngineeringMatrix">Menu performance matrix will appear here.</div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>Menu Recommendations</h3>
+        <div id="meRecommendations">Recommendations will appear here.</div>
     </div>
 
     <button type="button" onclick="loadMenuEngineering()">
@@ -1433,7 +1532,8 @@ header p {
     </button>
 
 </section>
-<!-- END MENU ENGINEERING DASHBOARD --> 
+<!-- END MENU ENGINEERING DASHBOARD -->
+
 <section class="home-section" id="home">
     <p class="home-label">WELCOME TO LA MAISON</p>
     <h2>A Taste of Elegance</h2>
@@ -2882,293 +2982,151 @@ if (sectionId === 'menuEngineeringDashboard') {
 }
   
 showSection('home');
+ 
 function loadMenuEngineering() {
-    const ranking = document.getElementById("meSalesRanking");
-    const matrix = document.getElementById("meEngineeringMatrix");
-    const recommendations = document.getElementById("meRecommendations");
-
-    if (!Array.isArray(menu)) return;
-
-    let sales = [];
-    try {
-        sales = JSON.parse(localStorage.getItem("laMaisonSales") || "[]");
-    } catch (error) {
-        console.error("Unable to read sales:", error);
-    }
-
+    const sales = JSON.parse(localStorage.getItem("laMaisonSales") || "[]");
     const costs = getMenuIngredientCosts();
-    const items = menu.map(item => {
-        let units = 0;
+    const stats = {};
 
-        sales.forEach(sale => {
-            (sale.items || []).forEach(soldItem => {
-                if (soldItem.name === item.name) {
-                    units += Number(soldItem.quantity || 1);
-                }
-            });
-        });
-
-        const hasCost = Object.prototype.hasOwnProperty.call(
-            costs, item.name
-        );
-        const cost = hasCost ? Number(costs[item.name]) : null;
-        const profit = hasCost ? Number(item.price) - cost : null;
-        const margin = hasCost && Number(item.price) > 0
-            ? profit / Number(item.price) * 100
-            : null;
-
-        return { ...item, units, hasCost, cost, profit, margin };
+    menu.forEach(item => {
+        stats[item.name] = {
+            name: item.name,
+            price: Number(item.price) || 0,
+            units: 0,
+            revenue: 0,
+            cost: Number(costs[item.name]) || 0
+        };
     });
 
-    const totalUnits = items.reduce((sum, item) => sum + item.units, 0);
-    const averageMarginItems = items.filter(item => item.margin !== null);
-    const averageMargin = averageMarginItems.length
-        ? averageMarginItems.reduce((sum, item) => sum + item.margin, 0)
-            / averageMarginItems.length
-        : null;
+    sales.forEach(sale => {
+        (sale.items || []).forEach(item => {
+            if (!stats[item.name]) return;
 
-    const estimatedProfit = items.reduce((sum, item) =>
-        sum + (item.hasCost ? item.profit * item.units : 0), 0
-    );
+            const quantity = Number(item.quantity) || 0;
+            stats[item.name].units += quantity;
+            stats[item.name].revenue +=
+                (Number(item.price) || 0) * quantity;
+        });
+    });
+
+    const items = Object.values(stats);
+    const totalUnits = items.reduce((sum, item) => sum + item.units, 0);
+    const totalProfit = items.reduce((sum, item) =>
+        sum + Math.max(0, item.price - item.cost) * item.units, 0);
+
+    const knownCosts = items.filter(item => item.cost > 0);
+    const averageMargin = knownCosts.length
+        ? knownCosts.reduce((sum, item) =>
+            sum + ((item.price - item.cost) / item.price * 100), 0
+        ) / knownCosts.length
+        : null;
 
     document.getElementById("meTotalItems").textContent = items.length;
     document.getElementById("meTotalUnits").textContent = totalUnits;
     document.getElementById("meAverageMargin").textContent =
-        averageMargin === null ? "Add ingredient costs" :
-        averageMargin.toFixed(1) + "%";
+        averageMargin === null ? "—" : averageMargin.toFixed(1) + "%";
     document.getElementById("meEstimatedProfit").textContent =
-        "₱" + estimatedProfit.toFixed(2);
+        "₱" + totalProfit.toFixed(2);
 
-    const sorted = [...items].sort((a, b) => b.units - a.units);
+    const savedCosts = document.getElementById("meSavedCosts");
+    savedCosts.innerHTML = knownCosts.length
+        ? knownCosts.map(item =>
+            `<p><strong>${item.name}</strong> — ₱${item.cost.toFixed(2)} per serving</p>`
+        ).join("")
+        : "No ingredient costs saved yet.";
 
-    if (ranking) {
-        ranking.innerHTML = sorted.map((item, index) => `
-            <div style="padding:8px 0;border-bottom:1px solid #e4d5bf;">
-                <strong>${index + 1}. ${item.name}</strong>
-                <span> — ${item.units} sold</span>
-                <span> — Margin: ${
-                    item.margin === null ? "Cost needed" :
-                    item.margin.toFixed(1) + "%"
-                }</span>
-            </div>
-        `).join("");
-    }
+    const ranking = [...items].sort((a, b) => b.units - a.units);
+    document.getElementById("meSalesRanking").innerHTML = ranking.map((item, index) =>
+        `<p><strong>${index + 1}. ${item.name}</strong> — ${item.units} units sold</p>`
+    ).join("");
 
-    const soldItems = items.filter(item => item.units > 0);
-    const averagePopularity = soldItems.length
-        ? totalUnits / items.length
+    const averageUnits = totalUnits / (items.length || 1);
+    const averageProfit = knownCosts.length
+        ? knownCosts.reduce((sum, item) =>
+            sum + (item.price - item.cost), 0
+        ) / knownCosts.length
         : 0;
-    const knownMargins = items.filter(item => item.margin !== null);
-    const averageKnownMargin = knownMargins.length
-        ? knownMargins.reduce((sum, item) => sum + item.margin, 0)
-            / knownMargins.length
-        : null;
 
-    items.forEach(item => {
-        if (item.units === 0 || item.margin === null ||
-            averageKnownMargin === null) {
-            item.categoryLabel = "Needs more data";
-        } else {
-            const popular = item.units >= averagePopularity;
-            const highMargin = item.margin >= averageKnownMargin;
-
-            item.categoryLabel = popular
-                ? (highMargin ? "Star" : "Plowhorse")
-                : (highMargin ? "Puzzle" : "Dog");
+    const classifications = items.map(item => {
+        if (!item.units || !item.cost) {
+            return { ...item, label: "Needs More Data" };
         }
+
+        const profit = item.price - item.cost;
+        const popular = item.units >= averageUnits;
+        const profitable = profit >= averageProfit;
+
+        let label;
+        if (popular && profitable) label = "⭐ Star";
+        else if (popular && !profitable) label = "🐴 Plowhorse";
+        else if (!popular && profitable) label = "🧩 Puzzle";
+        else label = "🐶 Dog";
+
+        return { ...item, label, profit };
     });
 
-    if (matrix) {
-        matrix.innerHTML = items.map(item => `
-            <div style="padding:8px 0;border-bottom:1px solid #e4d5bf;">
-                <strong>${item.name}</strong> — ${item.categoryLabel}
-                <div>Units sold: ${item.units}</div>
-                <div>Profit per serving: ${
-                    item.profit === null ? "Enter ingredient cost" :
-                    "₱" + item.profit.toFixed(2)
-                }</div>
-            </div>
-        `).join("");
-    }
+    document.getElementById("meEngineeringMatrix").innerHTML =
+        classifications.map(item =>
+            `<p><strong>${item.name}</strong> — ${item.label}</p>`
+        ).join("");
 
-    if (recommendations) {
-        recommendations.innerHTML = items.map(item => {
-            let advice = "";
+    document.getElementById("meRecommendations").innerHTML =
+        classifications.map(item => {
+            let advice = "Add sales and ingredient cost data to analyze this item.";
 
-            if (item.margin === null) {
-                advice = "Enter ingredient cost to calculate profitability.";
-            } else if (item.categoryLabel === "Star") {
-                advice = "Keep quality consistent and maintain its visibility.";
-            } else if (item.categoryLabel === "Plowhorse") {
-                advice = "Review portion cost and pricing without reducing quality.";
-            } else if (item.categoryLabel === "Puzzle") {
-                advice = "Try improving menu placement and staff recommendations.";
-            } else if (item.categoryLabel === "Dog") {
-                advice = "Review demand, recipe cost, and whether it should remain on the menu.";
-            } else {
-                advice = "Record more sales before classifying this item.";
-            }
+            if (item.label === "⭐ Star") advice =
+                "Keep this popular and profitable item prominent on the menu.";
+            if (item.label === "🐴 Plowhorse") advice =
+                "Popular item. Review portion sizes and ingredient costs.";
+            if (item.label === "🧩 Puzzle") advice =
+                "Profitable but less popular. Improve promotion and menu placement.";
+            if (item.label === "🐶 Dog") advice =
+                "Review the recipe, price, or whether this item should remain on the menu.";
 
-            return `<div style="padding:8px 0;border-bottom:1px solid #e4d5bf;">
-                <strong>${item.name}:</strong> ${advice}
-            </div>`;
+            return `<p><strong>${item.name}:</strong> ${advice}</p>`;
         }).join("");
-    }
 }
 
-function updateSalesReport() {
-    const sales = JSON.parse(
-        localStorage.getItem("laMaisonSales") || "[]"
-    );
-
-    const totalSales = sales.reduce(
-        (sum, sale) => sum + Number(sale.total || 0),
-        0
-    );
-
-    const totalElement = document.getElementById("reportTotalSales");
-    const ordersElement = document.getElementById("reportTotalOrders");
-    const averageElement = document.getElementById("reportAverageOrder");
-    const dailyList = document.getElementById("dailySalesList");
-
-    if (!totalElement || !ordersElement || !averageElement || !dailyList) {
-        return;
-    }
-
-    totalElement.textContent = "₱" + totalSales.toFixed(2);
-    ordersElement.textContent = sales.length;
-    averageElement.textContent =
-        "₱" + (sales.length ? totalSales / sales.length : 0).toFixed(2);
-
-    const dailySales = {};
-
-    sales.forEach(sale => {
-        const day = sale.date
-            ? sale.date.slice(0, 10)
-            : "Unknown date";
-
-        dailySales[day] = (dailySales[day] || 0) +
-            Number(sale.total || 0);
-    });
-
-    if (Object.keys(dailySales).length === 0) {
-        dailyList.textContent = "No completed sales recorded yet.";
-        return;
-    }
-
-    dailyList.innerHTML = Object.keys(dailySales)
-        .sort()
-        .reverse()
-        .map(day => `
-            <div style="padding:10px 0;border-bottom:1px solid #e4d5bf;">
-                ${day}: <strong>₱${dailySales[day].toFixed(2)}</strong>
-            </div>
-        `).join("");
-}
-updateSalesReport();
-    const feedbackForm = document.getElementById("feedbackForm");
-
-if (feedbackForm) {
-    feedbackForm.addEventListener("submit", async function(event) {
-        event.preventDefault();
-
-        const name = document.getElementById("feedbackName").value.trim();
-        const rating = document.getElementById("feedbackRating").value;
-        const comment = document.getElementById("feedbackComment").value.trim();
-        const message = document.getElementById("feedbackMessage");
-
-        if (!rating || !comment) {
-            message.textContent = "Please provide a rating and your comments.";
-            return;
-        }
-
-        message.textContent = "Submitting your feedback...";
-
-        try {
-            if (!window.saveCustomerFeedback) {
-    throw new Error("Firebase feedback function is not available.");
-}
-
-await window.saveCustomerFeedback({
-    name: name || "Anonymous",
-    rating: Number(rating),
-    comment: comment
-});
-
-            message.textContent =
-                "Thank you for sharing your feedback with La Maison!";
-
-            feedbackForm.reset();
-        } catch (error) {
-            console.error("Feedback save failed:", error);
-            message.textContent =
-                "We couldn't save your feedback. Please try again.";
-        }
-    });
-}
-    /* LA MAISON MENU ENGINEERING - INGREDIENT COST STORAGE */
-function getMenuIngredientCosts() {
-    try {
-        return JSON.parse(
-            localStorage.getItem("laMaisonIngredientCosts") || "{}"
-        );
-    } catch (error) {
-        console.error("Unable to read ingredient costs:", error);
-        return {};
-    }
-}
-    function saveMenuIngredientCost() {
-    const itemName = document.getElementById("meMenuItem")?.value;
-    const costInput = document.getElementById("meIngredientCost");
+function saveMenuIngredientCost() {
+    const itemName = document.getElementById("meMenuItem").value;
+    const cost = Number(document.getElementById("meIngredientCost").value);
     const message = document.getElementById("meCostMessage");
 
     if (!itemName) {
-        if (message) message.textContent = "Please select a menu item.";
+        message.textContent = "Please select a menu item.";
         return;
     }
 
-    const cost = Number(costInput?.value);
-
-    if (
-        costInput.value.trim() === "" ||
-        !Number.isFinite(cost) ||
-        cost < 0
-    ) {
-        if (message) {
-            message.textContent = "Please enter a valid ingredient cost.";
-        }
+    if (document.getElementById("meIngredientCost").value.trim() === "" ||
+        !Number.isFinite(cost) || cost < 0) {
+        message.textContent = "Please enter a valid ingredient cost.";
         return;
     }
 
     const costs = getMenuIngredientCosts();
     costs[itemName] = cost;
+    localStorage.setItem("laMaisonIngredientCosts", JSON.stringify(costs));
 
-    try {
-        localStorage.setItem(
-            "laMaisonIngredientCosts",
-            JSON.stringify(costs)
-        );
+    message.textContent = "Ingredient cost saved successfully!";
+    document.getElementById("meIngredientCost").value = "";
 
-        if (message) {
-            message.textContent =
-                "Ingredient cost saved for " + itemName + ".";
-        }
-
-        costInput.value = "";
-
-        if (typeof loadMenuEngineering === "function") {
-            loadMenuEngineering();
-        }
-    } catch (error) {
-        console.error("Unable to save ingredient cost:", error);
-
-        if (message) {
-            message.textContent =
-                "Unable to save the cost. Please try again.";
-        }
-    }
+    loadMenuEngineering();
 }
-    function initializeMenuEngineering() {
+
+function initializeMenuEngineering() {
+    const select = document.getElementById("meMenuItem");
+    if (!select) return;
+
+    select.innerHTML = '<option value="">Select a menu item</option>';
+
+    menu.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.name;
+        option.textContent = item.name;
+        select.appendChild(option);
+    });
+}
+
     const select = document.getElementById("meMenuItem");
 
     if (!select || !Array.isArray(menu)) {
