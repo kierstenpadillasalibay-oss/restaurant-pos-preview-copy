@@ -2163,8 +2163,9 @@ window.sendOwnerVerification = async function() {
 
 /* OWNER LOGIN FORM */
 
-document.getElementById("ownerLoginForm").addEventListener("submit", async function(event) {
-    event.preventDefault();
+document.addEventListener("DOMContentLoaded", function() {
+    document.getElementById("ownerLoginForm").addEventListener("submit", async function(event) {
+        event.preventDefault();
 
     const email = document.getElementById("ownerEmail").value.trim();
     const password = document.getElementById("ownerPassword").value;
@@ -2193,10 +2194,10 @@ document.getElementById("ownerLoginForm").addEventListener("submit", async funct
 
     } catch (error) {
         console.error(error);
-        message.textContent = error.message || "Login failed.";
+message.textContent = error.message || "Login failed.";
     }
+    });
 });
-
 /* RESERVATIONS */
 
 window.saveReservationToFirebase = async function(reservation) {
