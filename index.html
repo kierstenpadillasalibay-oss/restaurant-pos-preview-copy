@@ -2085,318 +2085,323 @@ await window.saveReservationToFirebase({
         <button onclick="document.getElementById('receiptModal').style.display='none'">Close</button>
     </div>
 </div>
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-  import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, serverTimestamp, getDocs, query, orderBy, doc, updateDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";    
-  const firebaseConfig = {
-    apiKey: "AIzaSyC1WWHN98XmVPbI0Xml9gOAvnVNQgkmzlA",
-    authDomain: "la-maison-restaurant-99de2.firebaseapp.com",
-    projectId: "la-maison-restaurant-99de2",
-    storageBucket: "la-maison-restaurant-99de2.firebasestorage.app",
-    messagingSenderId: "935049108958",
-    appId: "1:935049108958:web:49413a629fe7562f31514f"
-  };
+<script>
+/* LA MAISON - LOCAL STORAGE MODE */
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
+const OWNER_EMAIL = "kierstenpadillasalibay@gmail.com";
 
-  window.firebaseAuth = auth;
-    window.firebaseDb = db;
-window.saveReservationToFirebase = async function (reservation) {
-  return await addDoc(collection(db, "reservations"), {
-    name: reservation.name,
-    phone: reservation.phone,
-    date: reservation.date,
-    time: reservation.time,
-    guests: reservation.guests,
-    status: "Pending",
-    createdAt: serverTimestamp()
-  });
-};
-    window.updateReservationStatus = async function (reservationId, newStatus) {
-  const user = auth.currentUser;
-  if (!user || user.email !== "kierstenpadillasalibay@gmail.com" || user.emailVerified !== true) {
-    alert("Please log in using the verified owner account.");
-    return;
-  }
-  if (!["Pending", "Confirmed", "Cancelled", "Completed"].includes(newStatus)) {
-    alert("Invalid reservation status.");
-    return;
-  }
-  try {
-    await updateDoc(doc(db, "reservations", reservationId), {
-      status: newStatus,
-      updatedAt: serverTimestamp()
-    });
-    await window.loadOwnerReservations();
-  } catch (error) {
-    console.error("Reservation status update failed:", error);
-    alert("The status could not be saved. Please check that your Firestore Rules allow the verified owner to update reservations.");
-  }
-};
+window.firebaseAuth = { currentUser: null };
+window.firebaseDb = null;
 
-window.loadOwnerReservations = async function () {
-  const user = auth.currentUser;
-  const list = document.getElementById("ownerReservationsList");
-  if (!list) return;
-  if (!user || user.email !== "kierstenpadillasalibay@gmail.com" || user.emailVerified !== true) {
-    list.textContent = "Please log in using the verified owner account.";
-    return;
-  }
-  list.textContent = "Loading reservations...";
-  try {
-    const reservationQuery = query(collection(db, "reservations"), orderBy("createdAt", "desc"));
-    const snapshot = await getDocs(reservationQuery);
-    list.replaceChildren();
-    if (snapshot.empty) {
-      list.textContent = "No reservations found yet.";
-      return;
+function getLocalData(key) {
+    try {
+        return JSON.parse(localStorage.getItem(key)) || [];
+    } catch (error) {
+        return [];
     }
-    snapshot.forEach(function (docSnap) {
-      const reservation = docSnap.data();
-      const card = document.createElement("div");
-      card.className = "dashboard-card";
-      [
-        ["Customer", reservation.name],
-        ["Contact", reservation.phone],
-        ["Date", reservation.date],
-        ["Time", reservation.time],
-        ["Guests", reservation.guests],
-        ["Status", reservation.status || "Pending"]
-      ].forEach(function (item) {
-        const paragraph = document.createElement("p");
-        const label = document.createElement("strong");
-        label.textContent = item[0] + ": ";
-        paragraph.append(label, document.createTextNode(String(item[1] ?? "")));
-        card.appendChild(paragraph);
-      });
-      const controls = document.createElement("p");
-      const label = document.createElement("label");
-      label.textContent = "Update status: ";
-      const select = document.createElement("select");
-      select.setAttribute("aria-label", "Reservation status");
-      ["Pending", "Confirmed", "Cancelled", "Completed"].forEach(function (status) {
-        const option = document.createElement("option");
-        option.value = status;
-        option.textContent = status;
-        select.appendChild(option);
-      });
-      select.value = ["Pending", "Confirmed", "Cancelled", "Completed"].includes(reservation.status) ? reservation.status : "Pending";
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = "Save Status";
-      button.style.marginLeft = "8px";
-      button.addEventListener("click", function () {
-        window.updateReservationStatus(docSnap.id, select.value);
-      });
-      controls.append(label, select, button);
-      card.appendChild(controls);
-      list.appendChild(card);
-    });
-  } catch (error) {
-    console.error("Reservation loading failed:", error);
-    list.textContent = "Unable to load reservations. Please check your owner login and Firebase rules.";
-  }
-};
-    window.ownerLogin = async function (email, password) {
-  const { signInWithEmailAndPassword } =
-    await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js");
-
-  return await signInWithEmailAndPassword(auth, email, password);
-};
-
-window.ownerLogout = async function () {
-  const { signOut } =
-    await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js");
-
-  await signOut(auth);
-
-  document.getElementById("ownerSidebar").style.display = "none";
-  document.getElementById("ownerOrderPanel").style.display = "none";
-
-  showSection("home");
-  displayMenu();
-};
-    window.sendOwnerVerification = async function () {
-  const user = auth.currentUser;
-
-  if (!user) {
-    throw new Error("Please log in first.");
-  }
-
-  if (user.emailVerified) {
-    return "Your email is already verified.";
-  }
-
-  const { sendEmailVerification } =
-    await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js");
-
-  await sendEmailVerification(user);
-
-  return "Verification email sent. Please check your inbox and spam folder.";
-};
-    document.getElementById("ownerLoginForm").addEventListener("submit", async function (event) {
-  event.preventDefault();
-
-  const email = document.getElementById("ownerEmail").value.trim();
-  const password = document.getElementById("ownerPassword").value;
-  const message = document.getElementById("ownerLoginMessage");
-
-  message.textContent = "Logging in...";
-
-  try {
-    await window.ownerLogin(email, password);
-const user = window.firebaseAuth.currentUser;
-
-if (user && !user.emailVerified) {
-  message.textContent = "Login successful, but email is not verified. Sending verification email...";
-
-  try {
-    const result = await window.sendOwnerVerification();
-    message.textContent = result;
-  } catch (error) {
-    console.error("Verification email failed:", error);
-    message.textContent = "Login successful, but verification email could not be sent. Please try again later.";
-  }
-} else {
-message.textContent = "Login successful! Email verified.";
-showSection("dashboard");
-displayMenu();
-document.getElementById("ownerSidebar").style.display = "block";
-document.getElementById("ownerOrderPanel").style.display = "block";
 }
-      
-  } catch (error) {
-    console.error("Owner login failed:", error);
-    message.textContent = "Login failed. Check your email and password.";
-  }
+
+function saveLocalData(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+}
+
+/* OWNER LOGIN */
+
+window.ownerLogin = async function(email, password) {
+    email = email.trim().toLowerCase();
+
+    if (email !== OWNER_EMAIL.toLowerCase()) {
+        throw new Error("Incorrect owner email.");
+    }
+
+    if (!password || password.length < 6) {
+        throw new Error("Password must have at least 6 characters.");
+    }
+
+    const passwordKey = "laMaisonLocalOwnerPassword";
+    const savedPassword = localStorage.getItem(passwordKey);
+
+    if (!savedPassword) {
+        const encoded = new TextEncoder().encode(password);
+        const hash = await crypto.subtle.digest("SHA-256", encoded);
+        const hashArray = Array.from(new Uint8Array(hash));
+        const passwordHash = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+
+        localStorage.setItem(passwordKey, passwordHash);
+    } else {
+        const encoded = new TextEncoder().encode(password);
+        const hash = await crypto.subtle.digest("SHA-256", encoded);
+        const hashArray = Array.from(new Uint8Array(hash));
+        const passwordHash = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+
+        if (passwordHash !== savedPassword) {
+            throw new Error("Incorrect password.");
+        }
+    }
+
+    window.firebaseAuth.currentUser = {
+        email: OWNER_EMAIL,
+        emailVerified: true
+    };
+
+    return window.firebaseAuth.currentUser;
+};
+
+window.ownerLogout = async function() {
+    window.firebaseAuth.currentUser = null;
+
+    document.getElementById("ownerSidebar").style.display = "none";
+    document.getElementById("ownerOrderPanel").style.display = "none";
+
+    showSection("home");
+    displayMenu();
+};
+
+window.sendOwnerVerification = async function() {
+    return "Email verification is unavailable in Local Storage mode.";
+};
+
+/* OWNER LOGIN FORM */
+
+document.getElementById("ownerLoginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("ownerEmail").value.trim();
+    const password = document.getElementById("ownerPassword").value;
+    const message = document.getElementById("ownerLoginMessage");
+
+    message.textContent = "Checking local owner login...";
+
+    try {
+        await window.ownerLogin(email, password);
+
+        message.textContent = "Owner login successful!";
+
+        showSection("dashboard");
+        displayMenu();
+
+        document.getElementById("ownerSidebar").style.display = "block";
+        document.getElementById("ownerOrderPanel").style.display = "block";
+
+        if (typeof window.loadOwnerReservations === "function") {
+            window.loadOwnerReservations();
+        }
+
+        if (typeof window.loadOwnerFeedback === "function") {
+            window.loadOwnerFeedback();
+        }
+
+    } catch (error) {
+        console.error(error);
+        message.textContent = error.message || "Login failed.";
+    }
 });
-  window.firebaseDb = db;
-    window.saveCustomerFeedback = async function (feedback) {
-    await addDoc(collection(db, "feedback"), {
-        name: feedback.name || "Anonymous",
-        rating: Number(feedback.rating),
-        comment: feedback.comment,
-        createdAt: serverTimestamp()
-    });
-};
-    
-window.saveSaleToFirebase = async function (sale) {
-  try {
-    const { collection, addDoc, serverTimestamp } =
-      await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js");
 
-    await addDoc(collection(db, "sales"), {
-      ...sale,
-      savedAt: serverTimestamp()
+/* RESERVATIONS */
+
+window.saveReservationToFirebase = async function(reservation) {
+    const reservations = getLocalData("laMaisonReservations");
+
+    reservations.push({
+        ...reservation,
+        id: "RES-" + Date.now(),
+        status: "Pending",
+        createdAt: new Date().toISOString()
     });
 
-    console.log("Sale saved to Firebase!");
+    saveLocalData("laMaisonReservations", reservations);
     return true;
-  } catch (error) {
-    console.error("Firebase sales save failed:", error);
-    return false;
-  }
 };
-    let currentFeedbackFilter = "all";
-    
-window.loadOwnerFeedback = async function () {
-    const user = auth.currentUser;
-    const feedbackList = document.getElementById("ownerFeedbackList");
-    const totalDisplay = document.getElementById("feedbackTotal");
-    const averageDisplay = document.getElementById("feedbackAverage");
 
-    if (!user || user.email !== "kierstenpadillasalibay@gmail.com" ||
-        !user.emailVerified) {
-        feedbackList.textContent =
-            "Please log in using the verified owner account to view feedback.";
+window.loadOwnerReservations = async function() {
+    const list = document.getElementById("ownerReservationsList");
+    if (!list) return;
+
+    if (!window.firebaseAuth.currentUser) {
+        list.textContent = "Please log in as owner.";
         return;
     }
 
-    feedbackList.textContent = "Loading customer feedback...";
+    const reservations = getLocalData("laMaisonReservations")
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-    try {
-        const feedbackQuery = query(
-            collection(db, "feedback"),
-            orderBy("createdAt", "desc")
-        );
+    list.replaceChildren();
 
-        const snapshot = await getDocs(feedbackQuery);
-        feedbackList.replaceChildren();
-
-        let totalRating = 0;
-        totalDisplay.textContent = snapshot.size;
-
-        if (snapshot.empty) {
-            feedbackList.textContent = "No customer feedback yet.";
-            averageDisplay.textContent = "0.0 / 5";
-            return;
-        }
-
-        snapshot.forEach((feedbackDoc) => {
-            const item = feedbackDoc.data();
-            totalRating += item.rating;
-
-            const card = document.createElement("div");
-            card.className = "dashboard-card";
-
-            const customer = document.createElement("h3");
-            customer.textContent = item.name || "Anonymous";
-
-            const rating = document.createElement("p");
-            rating.textContent = "Rating: " + item.rating + " / 5";
-
-            const comment = document.createElement("p");
-            comment.textContent = item.comment || "";
-
-            const date = document.createElement("p");
-            date.textContent = item.createdAt
-                ? item.createdAt.toDate().toLocaleString()
-                : "Date unavailable";
-
-            card.append(customer, rating, comment, date);
-            feedbackList.appendChild(card);
-        });
-window.filterOwnerFeedback(currentFeedbackFilter);
-        
-        averageDisplay.textContent =
-            (totalRating / snapshot.size).toFixed(1) + " / 5";
-
-    } catch (error) {
-        console.error("Feedback loading failed:", error);
-        feedbackList.textContent =
-            "Unable to load feedback. Please check your login and Firebase rules.";
+    if (!reservations.length) {
+        list.textContent = "No reservations found yet.";
+        return;
     }
-};
-window.filterOwnerFeedback = function (filter) {
-    currentFeedbackFilter = filter;
-    
-    const cards = document.querySelectorAll(
-        "#ownerFeedbackList .dashboard-card"
-    );
 
-    cards.forEach((card) => {
-        const ratingText = card.querySelector("p:nth-of-type(1)")?.textContent || "";
-        const match = ratingText.match(/Rating:\s*(\d+)/);
+    reservations.forEach(reservation => {
+        const card = document.createElement("div");
+        card.className = "dashboard-card";
+
+        [
+            ["Customer", reservation.name],
+            ["Contact", reservation.phone],
+            ["Date", reservation.date],
+            ["Time", reservation.time],
+            ["Guests", reservation.guests],
+            ["Status", reservation.status]
+        ].forEach(([label, value]) => {
+            const p = document.createElement("p");
+            p.textContent = label + ": " + (value ?? "");
+            card.appendChild(p);
+        });
+
+        const select = document.createElement("select");
+
+        ["Pending", "Confirmed", "Cancelled", "Completed"].forEach(status => {
+            const option = document.createElement("option");
+            option.value = status;
+            option.textContent = status;
+            select.appendChild(option);
+        });
+
+        select.value = reservation.status || "Pending";
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Save Status";
+
+        button.addEventListener("click", () => {
+            window.updateReservationStatus(reservation.id, select.value);
+        });
+
+        card.append(select, button);
+        list.appendChild(card);
+    });
+};
+
+window.updateReservationStatus = async function(id, newStatus) {
+    const allowed = ["Pending", "Confirmed", "Cancelled", "Completed"];
+
+    if (!allowed.includes(newStatus)) return;
+
+    const reservations = getLocalData("laMaisonReservations");
+    const reservation = reservations.find(item => item.id === id);
+
+    if (!reservation) return;
+
+    reservation.status = newStatus;
+    saveLocalData("laMaisonReservations", reservations);
+
+    window.loadOwnerReservations();
+};
+
+/* CUSTOMER FEEDBACK */
+
+window.saveCustomerFeedback = async function(feedback) {
+    const entries = getLocalData("laMaisonFeedback");
+
+    entries.push({
+        ...feedback,
+        name: feedback.name || "Anonymous",
+        rating: Number(feedback.rating),
+        id: "FDB-" + Date.now(),
+        createdAt: new Date().toISOString()
+    });
+
+    saveLocalData("laMaisonFeedback", entries);
+    return true;
+};
+
+let currentFeedbackFilter = "all";
+
+window.loadOwnerFeedback = async function() {
+    const list = document.getElementById("ownerFeedbackList");
+    const total = document.getElementById("feedbackTotal");
+    const average = document.getElementById("feedbackAverage");
+
+    if (!list) return;
+
+    if (!window.firebaseAuth.currentUser) {
+        list.textContent = "Please log in as owner.";
+        return;
+    }
+
+    const entries = getLocalData("laMaisonFeedback")
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    if (total) total.textContent = entries.length;
+
+    const averageRating = entries.length
+        ? entries.reduce((sum, item) => sum + Number(item.rating || 0), 0) / entries.length
+        : 0;
+
+    if (average) average.textContent = averageRating.toFixed(1) + " / 5";
+
+    list.replaceChildren();
+
+    if (!entries.length) {
+        list.textContent = "No customer feedback yet.";
+        return;
+    }
+
+    entries.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "dashboard-card";
+
+        const name = document.createElement("h3");
+        name.textContent = item.name || "Anonymous";
+
+        const rating = document.createElement("p");
+        rating.textContent = "Rating: " + item.rating + " / 5";
+
+        const comment = document.createElement("p");
+        comment.textContent = item.comment || "";
+
+        const date = document.createElement("p");
+        date.textContent = new Date(item.createdAt).toLocaleString();
+
+        card.append(name, rating, comment, date);
+        list.appendChild(card);
+    });
+
+    window.filterOwnerFeedback(currentFeedbackFilter);
+};
+
+window.filterOwnerFeedback = function(filter) {
+    currentFeedbackFilter = filter;
+
+    document.querySelectorAll("#ownerFeedbackList .dashboard-card").forEach(card => {
+        const text = card.querySelector("p")?.textContent || "";
+        const match = text.match(/Rating:\s*(\d+)/);
         const rating = match ? Number(match[1]) : 0;
 
         let show = true;
 
-        if (filter === "good") {
-            show = rating >= 4 && rating <= 5;
-        } else if (filter === "neutral") {
-            show = rating === 3;
-        } else if (filter === "bad") {
-            show = rating >= 1 && rating <= 2;
-        }
+        if (filter === "good") show = rating >= 4;
+        if (filter === "neutral") show = rating === 3;
+        if (filter === "bad") show = rating >= 1 && rating <= 2;
 
         card.style.display = show ? "" : "none";
     });
 };
-  console.log("La Maison Restaurant Firebase initialized!");
-    </script>
+
+/* SALES */
+
+window.saveSaleToFirebase = async function(sale) {
+    const sales = getLocalData("laMaisonSales");
+
+    const alreadySaved = sales.some(item =>
+        item.orderNumber && item.orderNumber === sale.orderNumber
+    );
+
+    if (!alreadySaved) {
+        sales.push({
+            ...sale,
+            savedAt: new Date().toISOString()
+        });
+
+        saveLocalData("laMaisonSales", sales);
+    }
+
+    return true;
+};
+
+console.log("La Maison Local Storage mode initialized.");
+</script>
         <section id="ownerLoginSection" style="margin:30px;padding:20px;background:#fffdf8;border:1px solid #e4d5bf;border-radius:12px;color:#30271f;">
   <h2 style="font-family:Georgia,serif;">Owner Login</h2>
   <form id="ownerLoginForm">
